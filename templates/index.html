@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TruthLens | Fake News Detection</title>
+  <style>
+    :root { --bg:#f6f7fb; --card:#fff; --text:#1f2430; --muted:#6b7280; --border:#e5e7eb; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0f1117; --card:#1a1d27; --text:#e8eaf0; --muted:#9aa3b2; --border:#2a2f3d; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+    h1 { margin:0 0 4px; }
+    .caption { color:var(--muted); margin-bottom:24px; }
+    .grid { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+    @media (max-width:800px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    textarea { width:100%; height:220px; padding:12px; margin-top:8px; border-radius:8px; resize:vertical; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; }
+    button { width:100%; margin-top:12px; padding:12px; border:0; border-radius:8px; background:#ff4b4b; color:#fff; font-size:1rem; cursor:pointer; }
+    button:hover { opacity:.9; }
+    .info { background:#e8f1ff; color:#16457a; padding:10px 12px; border-radius:8px; margin-top:12px; }
+    .result { margin-top:16px; padding:14px; border-radius:8px; }
+    .fake { background:#fde8e8; color:#8a1c1c; }
+    .real { background:#e3f6e8; color:#14532d; }
+    .warn { background:#fff4d6; color:#7a5200; }
+    .bar { height:10px; background:var(--border); border-radius:6px; margin-top:12px; overflow:hidden; }
+    .bar > div { height:100%; background:#ff4b4b; }
+    .small { color:var(--muted); font-size:.85rem; margin-top:8px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    hr { border:0; border-top:1px solid var(--border); margin:32px 0 20px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔎 TruthLens</h1>
+  <div class="caption">An NLP-based fake-news classifier for academic demonstration. Predictions are not fact-checks.</div>
+
+  <div class="grid">
+    <form class="card" method="post" action="/">
+      <label for="article"><strong>Paste a news headline or article</strong></label>
+      <textarea id="article" name="article" placeholder="Example: Scientists announce a breakthrough after a peer-reviewed study...">{{ article }}</textarea>
+      <button type="submit">Analyze article</button>
+
+      {% if warning %}<div class="result warn">{{ warning }}</div>{% endif %}
+      {% if error %}<div class="result fake">{{ error }}</div>{% endif %}
+      {% if label %}
+        <div class="result {{ 'fake' if label == 'FAKE' else 'real' }}">
+          Prediction: <strong>{{ 'Likely Fake' if label == 'FAKE' else 'Likely Real' }}</strong>
+          ({{ '%.1f' % confidence }}% confidence)
+        </div>
+        <div class="bar"><div style="width: {{ '%.1f' % confidence }}%"></div></div>
+        <div class="small">Confidence reflects the model's pattern match, not the truthfulness of the claim.</div>
+      {% endif %}
+    </form>
+
+    <div class="card">
+      <h3 style="margin-top:0">How it works</h3>
+      <p>1. Cleans news text</p>
+      <p>2. Converts text to TF-IDF features</p>
+      <p>3. Uses Logistic Regression to estimate the label</p>
+      <div class="info">Use trusted fact-checking sources before sharing information.</div>
+    </div>
+  </div>
+
+  <hr>
+  <h2>Demo dataset</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}<tr>{% for c in columns %}<td>{{ row[c] }}</td>{% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
